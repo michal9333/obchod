@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOBIL.CZ</title>
+    <div class="produkt-detail" id="produktDetail">
+        <div class="detail-content">
+            <img id="detailImg" src="" alt="Detail produktu">
+            <h3 id="detailNazev"></h3>
+            <p id="detailCena"></p>
+            <div id="detailSpecifikace"></div>
+            <button onclick="zavritDetail()">Zavřít</button>
+            <button
+                onclick="pridatDoKosika(document.getElementById('detailNazev').textContent, 
+                parseInt(document.getElementById('detailCena').textContent))">
+                Přidat do Košíka
+            </button>
+        </div>
+    </div>
+    <div class="overlay" id="overlay" onclick="zavritDetail()"></div>
+       
+    <style>
+        /* Základní styl pro produkty */
+        /* CSS */
+        .produkty-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .produkt {
+            width: 250px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            background-color: white;
+            color: black;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .produkt:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .produkt img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+        }
+
+        .produkt h3 {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .produkt p {
+            font-size: 16px;
+            margin: 5px 0;
+        }
+
+        .produkt button {
+            padding: 10px 20px;
+            background-color: green;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .produkt button:hover {
+            background-color: darkgreen;
+        }
+
+        .logo {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 20px;
+            font-weight: bold;
+            color: green;
+        }
+
+        .header {
+    display: flex;
+    align-items: center;
+    padding: 10px;
+}
+
+.header .logo {
+    margin-right: 20px;
+}
+
+.header input {
+    padding: 5px;
+    font-size: 16px;
+    flex-grow: 1; /* Rozšíri vyhľadávacie pole, ak je k dispozícii viac miesta */
+    max-width: 300px; /* Maximálna šírka vyhľadávacieho poľa */
+}
+        .search-bar {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+        }
+
+        .search-bar input {
+            padding: 5px;
+            font-size: 16px;
+        }
+
+        .nav-bar {
+            margin-top: 50px;
+            display: flex;
+            justify-content: center;
+            background-color: #333;
+            padding: 10px 0;
+        }
+
+        .nav-bar a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 20px;
+            font-size: 16px;
+        }
+
+        .nav-bar a:hover {
+            background-color: #575757;
+        }
+
+        .produkt-detail button {
+            background-color: red;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    
+        .produkt-detail {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: white; /* Bílé pozadí */
+        color: black;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); /* Jemný stín */
+        z-index: 1001; /* Vyšší z-index než overlay */
+        text-align: center;
+        width: 80%;
+        max-width: 500px;
+    }
+
+    .produkt-detail img {
+        max-width: 100%;
+        height: auto;
+        margin-bottom: 20px;
+    }
+
+    .overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.8); /* Bílé poloprůhledné pozadí */
+        z-index: 1000; /* Nižší z-index než produkt-detail */
+    }
+</style>
+
+      </head>
+    <body>
+        <a href="MOBIL.CZ.html" class="logo" style="cursor: pointer; color: green; font-weight: bold; font-size: 20px; text-decoration: none;">
+            +MOBIL.CZ
+        </a>
+    
+    <input type="text" id="searchInput" placeholder="Hledat produkt..."
+     onkeyup="hledatProdukt()">
+     </div>
+
+    <!-- Navigační lišta -->
+    <div class="nav-bar">
+        <a href="#" onclick="zobrazitKategorii('smartphony')">Smartphony</a>
+        <a href="#" onclick="zobrazitKategorii('notebooky')">Notebooky a PC</a>
+        <a href="#" onclick="zobrazitKategorii('hodinky')">Chytré hodinky</a>
+        <a href="#" onclick="zobrazitKosik()">Košik</a>
+    </div>
+
+    <center>
+        <h1>+MOBIL.CZ</h1>
+        <p>Tato stránka slouží k prodeji elektroniky</p>
+        <p>Všechno je na prodej</p>
+    </center>
+
+    <div id="kosik" style="display: none; position: fixed; top: 10%; right: 10%; background: white; border: 1px solid #ccc; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); z-index: 1000;">
+        <h3>Košík</h3>
+        <ul id="kosikSeznam"></ul>
+        <p><strong>Celková cena:</strong> <span id="celkovaCena">0</span> Kč</p>
+        <form id="formular" style="margin-top: 20px;">
+            <h4>Vyplňte své údaje:</h4>
+            <label for="jmeno">Jméno:</label>
+            <input type="text" id="jmeno" name="jmeno" required><br><br>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required><br><br>
+            <label for="adresa">Adresa:</label>
+            <textarea id="adresa" name="adresa" required></textarea><br><br>
+            <button type="submit">Odeslat objednávku</button>
+        </form>
+        <button onclick="zavritKosik()">Zavřít</button>
+    </div>
+    <div class="produkty-container" id="produkty">
+        <!-- Smartphony -->
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2025/01/22/189822-0003_pa3_product-imagealt_titanium-black_1500x1500_250103.jpg" alt="Samsung Galaxy S25 Ultra">
+            <h3>Samsung Galaxy S25 Ultra</h3>
+            <p><strong>Cena:</strong> 35 990 Kč</p>
+            <button onclick="pridatDoKosika('Samsung Galaxy S25 Ultra', 35990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2024/04/15/24-171237-0003_s24ultra_product-image-logo-with-ai_titanium-black.jpg" alt="Samsung Galaxy S24 Ultra">
+            <h3>Samsung Galaxy S24 Ultra</h3>
+            <p><strong>Cena:</strong> 29 990 Kč</p>
+            <button onclick="pridatDoKosika('Samsung Galaxy S24 Ultra', 29990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2023/03/10/24-143262-0003.jpg" alt="Samsung Galaxy A54">
+            <h3>Samsung Galaxy A54</h3>
+            <p><strong>Cena:</strong> 12 990 Kč</p>
+            <button onclick="pridatDoKosika('Samsung Galaxy A54', 12990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2024/04/10/24-170907-01.jpg" alt="Samsung Galaxy Z Flip 5">
+            <h3>Samsung Galaxy Z Flip 5</h3>
+            <p><strong>Cena:</strong> 29 990 Kč</p>
+            <button onclick="pridatDoKosika('Samsung Galaxy Z Flip 5', 29990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src=https://www.mp.cz/media/photos/2024/04/10/170898-1.jpg alt="Samsung Galaxy S23">
+            <h3>Samsung Galaxy S23</h3>
+            <p><strong>Cena:</strong> 22 990 Kč</p>
+            <button onclick="pridatDoKosika('Samsung Galaxy S23', 22990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="smartphony" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2023/03/10/24-143262-0003.jpg" alt="Fitbit Versa 4">
+            <h3>Fitbit Versa 4</h3>
+            <p><strong>Cena:</strong> 6 990 Kč</p>
+            <button onclick="pridatDoKosika('Fitbit Versa 4', 6990)">Koupit</button>
+        </div>
+        <!-- Notebooky -->
+        <div class="produkt" data-kategorie="notebooky" onclick="zobrazitDetail(this)">
+            <img src="https://image.alza.cz/products/NT220f6e9c/NT220f6e9c.jpg" alt="Lenovo IdeaPad 3">
+            <h3>Lenovo IdeaPad 3</h3>
+            <p><strong>Cena:</strong> 15 990 Kč</p>
+            <button onclick="pridatDoKosika('Lenovo IdeaPad 3', 15990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="notebooky" onclick="zobrazitDetail(this)">
+            <img src=https://www.mp.cz/media/photos/2024/12/13/187077-1.jpg alt="HP Pavilion 15">
+            <h3>HP Pavilion 15</h3>
+            <p><strong>Cena:</strong> 22 490 Kč</p>
+            <button onclick="pridatDoKosika('HP Pavilion 15', 22490)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="notebooky" onclick="zobrazitDetail(this)">
+            <img src=https://www.mp.cz/media/photos/2025/03/06/193973-1.jpg alt="Apple MacBook Air M2">
+            <h3>Apple MacBook Air M2</h3>
+            <p><strong>Cena:</strong> 29 990 Kč</p>
+            <button onclick="pridatDoKosika('Apple MacBook Air M2', 29990)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="notebooky" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2020/11/30/24-80800-1-49.jpg" alt="Acer Aspire 5">
+            <h3>Acer Aspire 5</h3>
+            <p><strong>Cena:</strong> 19 490 Kč</p>
+            <button onclick="pridatDoKosika('Acer Aspire 5', 19490)">Koupit</button>
+        </div>
+        <div class="produkt" data-kategorie="notebooky" onclick="zobrazitDetail(this)">
+            <img src="https://www.mp.cz/media/photos/2022/10/20/24-135151-6.jpg" alt="Microsoft Surface Laptop 5">
+            <h3>Microsoft Surface Laptop 5</h3>
+            <p><strong>Cena:</strong> 34 990 Kč</p>
+            <button onclick="pridatDoKosika('Microsoft Surface Laptop 5', 34990)">Koupit</button>
+        </div>
+
+        <!-- Hodinky -->
+<div class="produkt" data-kategorie="hodinky" onclick="zobrazitDetail(this)">
+    <img src="https://www.mp.cz/media/photos/2022/08/08/127689-5.jpg" alt="Samsung Galaxy Watch 5">
+    <h3>Samsung Galaxy Watch 5</h3>
+    <p><strong>Cena:</strong> 8 990 Kč</p>
+    <button onclick="pridatDoKosika('Samsung Galaxy Watch 5', 8990)">Koupit</button>
+</div>
+<div class="produkt" data-kategorie="hodinky" onclick="zobrazitDetail(this)">
+    <img src="https://www.mp.cz/media/photos/2023/09/04/153587-1.jpg" alt="Garmin Fenix 7">
+    <h3>Garmin Fenix 7</h3>
+    <p><strong>Cena:</strong> 15 990 Kč</p>
+    <button onclick="pridatDoKosika('Garmin Fenix 7', 15990)">Koupit</button>
+</div>
+<div class="produkt" data-kategorie="hodinky" onclick="zobrazitDetail(this)">
+    <img src="https://www.mp.cz/media/photos/2022/05/09/24-121650-2.jpg" alt="Huawei Watch GT 3">
+    <h3>Huawei Watch GT 3</h3>
+    <p><strong>Cena:</strong> 7 990 Kč</p>
+    <button onclick="pridatDoKosika('Huawei Watch GT 3', 7990)">Koupit</button>
+</div>
+<div class="produkt" data-kategorie="hodinky" onclick="zobrazitDetail(this)">
+    <img src=https://www.mp.cz/media/photos/2022/09/12/132171-1.jpg alt="Apple Watch Series 8">
+    <h3>Apple Watch Series 8</h3>
+    <p><strong>Cena:</strong> 11 990 Kč</p>
+    <button onclick="pridatDoKosika(Apple Watch Series 8`, 11990)">Koupit</button>
+</div>
+
+<script>
+
+let kosik = [];
+let celkovaCena = 0;
+
+function pridatDoKosika(nazev, cena) {
+    // Přidání produktu do košíku
+    kosik.push({ nazev, cena });
+    celkovaCena += cena;
+    aktualizovatKosik();
+}
+
+function aktualizovatKosik() {
+    const kosikSeznam = document.getElementById('kosikSeznam');
+    const celkovaCenaElement = document.getElementById('celkovaCena');
+
+    // Vyčištění seznamu
+    kosikSeznam.innerHTML = '';
+
+    // Přidání produktů do seznamu
+    kosik.forEach((produkt, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${produkt.nazev} - ${produkt.cena} Kč`;
+
+        // Tlačítko pro odstranění produktu
+        const odstranitButton = document.createElement('button');
+        odstranitButton.textContent = 'Odstranit';
+        odstranitButton.style.marginLeft = '10px';
+        odstranitButton.onclick = () => odstranitZKosiku(index);
+
+        li.appendChild(odstranitButton);
+        kosikSeznam.appendChild(li);
+    });
+
+    // Aktualizace celkové ceny
+    celkovaCenaElement.textContent = celkovaCena;
+}
+
+function odstranitZKosiku(index) {
+    // Odebrání produktu z košíku
+    celkovaCena -= kosik[index].cena;
+    kosik.splice(index, 1);
+    aktualizovatKosik();
+}
+
+function zobrazitKosik() {
+    const kosikElement = document.getElementById('kosik');
+    kosikElement.style.display = 'block';
+}
+
+function zavritKosik() {
+    const kosikElement = document.getElementById('kosik');
+    kosikElement.style.display = 'none';
+}
+
+function zobrazitKategorii(kategorieId) {
+    const produkty = document.querySelectorAll('.produkt');
+    produkty.forEach(produkt => {
+        if (produkt.getAttribute('data-kategorie') === kategorieId) {
+            produkt.style.display = 'flex';
+        } else {
+            produkt.style.display = 'none';
+        }
+    });
+}
+
+function zobrazitDetail(produkt) {
+    const detail = document.getElementById('produktDetail');
+    const overlay = document.getElementById('overlay');
+
+    // Získání dat z produktu
+    const img = produkt.querySelector('img').src;
+    const nazev = produkt.querySelector('h3').textContent;
+    const cena = produkt.querySelector('p').textContent;
+
+    // Nastavení dat do detailu
+    document.getElementById('detailImg').src = img;
+    document.getElementById('detailNazev').textContent = nazev;
+    document.getElementById('detailCena').textContent = cena;
+
+    // Dynamické specifikace produktu
+    let specifikace = '';
+    if (nazev === 'Samsung Galaxy S25 Ultra') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 6.8" AMOLED, 120Hz</li>
+                <li><strong>Procesor:</strong> Exynos 2200</li>
+                <li><strong>RAM:</strong> 12 GB</li>
+                <li><strong>Úložiště:</strong> 256 GB</li>
+                <li><strong>Baterie:</strong> 5000 mAh</li>
+                <li><strong>Fotoaparát:</strong> 108 MP + 12 MP + 10 MP</li>
+            </ul>
+        `;
+    } else if (nazev === 'Samsung Galaxy S24 Ultra') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 6.7" AMOLED, 120Hz</li>
+                <li><strong>Procesor:</strong> Snapdragon 8 Gen 2</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 256 GB</li>
+                <li><strong>Baterie:</strong> 4700 mAh</li>
+                <li><strong>Fotoaparát:</strong> 50 MP + 12 MP + 10 MP</li>
+            </ul>
+        `;
+    } else if (nazev === 'Fitbit Versa 4') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> AMOLED</li>
+                <li><strong>Baterie:</strong> Až 6 dní</li>
+                <li><strong>Funkce:</strong> Sledování zdraví, GPS</li>
+                <li><strong>Voděodolnost:</strong> Ano</li>
+            </ul>
+        `;
+    } else if (nazev === 'Lenovo IdeaPad 3') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 15.6" Full HD</li>
+                <li><strong>Procesor:</strong> Intel Core i5</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 512 GB SSD</li>
+            </ul>
+        `;
+    } else if (nazev === 'HP Pavilion 15') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 15.6" Full HD</li>
+                <li><strong>Procesor:</strong> AMD Ryzen 5</li>
+                <li><strong>RAM:</strong> 16 GB</li>
+                <li><strong>Úložiště:</strong> 1 TB SSD</li>
+            </ul>
+        `;
+    } else if (nazev === 'Apple MacBook Air M2') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 13.6" Retina</li>
+                <li><strong>Procesor:</strong> Apple M2</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 256 GB SSD</li>
+            </ul>
+        `;
+    } else if (nazev === 'Acer Aspire 5') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 15.6" Full HD</li>
+                <li><strong>Procesor:</strong> Intel Core i5</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 512 GB SSD</li>
+            </ul>
+        `;
+    } else if (nazev === 'Microsoft Surface Laptop 5') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 13.5" PixelSense</li>
+                <li><strong>Procesor:</strong> Intel Core i7</li>
+                <li><strong>RAM:</strong> 16 GB</li>
+                <li><strong>Úložiště:</strong> 512 GB SSD</li>
+            </ul>
+        `;
+    } else if (nazev === 'Samsung Galaxy Watch 5') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> AMOLED</li>
+                <li><strong>Baterie:</strong> Až 40 hodin</li>
+                <li><strong>Senzory:</strong> Snímač srdečního tepu, GPS</li>
+            </ul>
+        `;
+    } else if (nazev === 'Garmin Fenix 7') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> MIP</li>
+                <li><strong>Baterie:</strong> Až 18 dní</li>
+                <li><strong>Senzory:</strong> Snímač srdečního tepu, GPS, barometrický výškoměr</li>
+            </ul>
+        `;
+    } else if (nazev === 'Huawei Watch GT 3') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> AMOLED</li>
+                <li><strong>Baterie:</strong> Až 14 dní</li>
+                <li><strong>Senzory:</strong> Snímač srdečního tepu, GPS</li>
+            </ul>
+        `;
+     } else if (nazev === 'Apple Watch Series 8') {
+            specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> Retina</li>
+                <li><strong>Baterie:</strong> Až 18 hodin</li>
+                <li><strong>Senzory:</strong> Snímač srdečního tepu, 
+                EKG, GPS</li>
+            </ul>
+        `;
+    } else if (nazev === 'Samsung Galaxy Z Flip 5') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 6.7" AMOLED, 120Hz</li>
+                <li><strong>Procesor:</strong> Snapdragon 8 Gen 2</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 256 GB</li>
+                <li><strong>Baterie:</strong> 3700 mAh</li>
+                <li><strong>Fotoaparát:</strong> 12 MP + 12 MP</li>
+            </ul>
+        `;
+
+    } else if (nazev === 'Samsung Galaxy A54') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 6.4" AMOLED, 120Hz</li>
+                <li><strong>Procesor:</strong> Exynos 1380</li>
+                <li><strong>RAM:</strong> 6 GB</li>
+                <li><strong>Úložiště:</strong> 128 GB</li>
+                <li><strong>Baterie:</strong> 5000 mAh</li>
+                <li><strong>Fotoaparát:</strong> 50 MP + 12 MP + 5 MP</li>
+            </ul>
+        `;
+    } else if (nazev === 'Samsung Galaxy S23') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 6.1" AMOLED, 120Hz</li>
+                <li><strong>Procesor:</strong> Snapdragon 8 Gen 2</li>
+                <li><strong>RAM:</strong> 8 GB</li>
+                <li><strong>Úložiště:</strong> 128 GB</li>
+                <li><strong>Baterie:</strong> 3900 mAh</li>
+                <li><strong>Fotoaparát:</strong> 50 MP + 12 MP + 10 MP</li>
+            </ul>
+        `;
+    } else if (nazev === 'Apple MacBook Air M2') {
+        specifikace = `
+            <ul>
+                <li><strong>Displej:</strong> 13.6" Retina, True Tone</li>
+                <li><strong>Procesor:</strong> Apple M2 chip</li>
+                <li><strong>RAM:</strong> 8 GB (max. 24 GB)</li>
+                <li><strong>Úložiště:</strong> 256 GB SSD (max. 2 TB)</li>
+            </ul>
+        `;
+    
+} else {
+        // Výchozí zpráva, pokud specifikace nejsou definovány
+        specifikace = '<p>Specifikace nejsou dostupné.</p>';
+    }
+
+    document.getElementById('detailSpecifikace').innerHTML = specifikace;
+
+    // Zobrazení detailu a overlay
+    detail.style.display = 'block';
+    overlay.style.display = 'block';
+}
+
+function zavritDetail() {
+    const detail = document.getElementById('produktDetail');
+    const overlay = document.getElementById('overlay');
+
+    // Skrytí detailu produktu a overlay
+    if (detail) detail.style.display = 'none';
+    if (overlay) overlay.style.display = 'none';
+}
+//hledat produkt
+function hledatProdukt() {
+    const input = document.getElementById('searchInput').value.toLowerCase();
+    const produkty = document.querySelectorAll('.produkt');
+
+    produkty.forEach(produkt => {
+        const nazev = produkt.querySelector('h3').textContent.toLowerCase();
+        if (nazev.includes(input)) {
+            produkt.style.display = 'flex';
+        } else {
+            produkt.style.display = 'none';
+        }
+    });
+}
+
+</script>
+   </body>
+  
+      </html>
+       
